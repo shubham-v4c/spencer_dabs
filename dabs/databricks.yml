@@ -8,10 +8,6 @@ include:
   - resources/*.yml
   - variables.yml
 
-artifacts:
-  python_artifact:
-    type: whl
-    build: uv build --wheel
 
 targets:
   dev:
@@ -19,15 +15,12 @@ targets:
     default: true
     workspace:
       host: https://dbc-d970e952-ce51.cloud.databricks.com/
-      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
-    run_as:
-      service_principal_name: 2d6788bc-378c-4118-9adb-5a29975c55a2
+
     variables:
-      catalog: dev_dab_promotion.filtered_dat
+      catalog: dev_dab_promotion
       schema: filtered_data
     permissions:
-      - service_principal_name: 2d6788bc-378c-4118-9adb-5a29975c55a2
-        level: CAN_MANAGE
+
       - user_name: shubham.p.jaiswal@v4c.ai
         level: CAN_MANAGE
 
