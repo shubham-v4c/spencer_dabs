@@ -37,6 +37,6 @@ targets:
       schema: filtered_data
     permissions:
       - service_principal_name: 73f8072d-78f7-43a6-b15e-0d4c76887e83
-        level: CAN_MANAGE
+        level: IS_OWNER
       - user_name: shubham.p.jaiswal@v4c.ai
         level: CAN_MANAGE
