@@ -1,9 +1,0 @@
-variables:
-  catalog:
-    description: The catalog to use
-  schema:
-    description: The schema to use
-  src_catalog:
-    default: samples
-  src_schema:
-    default: bakehouse
