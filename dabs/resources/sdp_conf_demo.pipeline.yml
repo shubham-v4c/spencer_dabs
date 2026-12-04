@@ -1,0 +1,26 @@
+# Simple SDP pipeline with one Python and one SQL transformation.
+# The pipeline target (catalog/schema fields) AND the `configuration`
+# map are both driven by bundle variables, so every table lands in the
+# catalog/schema defined per target in databricks.yml:
+#   dev  -> dev_dab_promotion.filtered_data
+#   qa   -> spencer_poc.default
+#   prod -> prod_dab_promotion.filtered_data
+# Both source files read catalog/schema only from `configuration`, so
+# redeploying with --target qa repoints the whole pipeline.
+resources:
+  pipelines:
+    sdp_conf_demo:
+      name: sdp_conf_demo
+      catalog: ${var.catalog}
+      schema: ${var.schema}
+      configuration:
+        catalog: ${var.catalog}
+        schema: ${var.schema}
+      libraries:
+        - glob:
+            include: ../src/sdp_conf_demo/transformations/**
+      root_path: ../src/sdp_conf_demo
+      serverless: true
+      photon: true
+      channel: CURRENT
+      continuous: false

@@ -1,0 +1,27 @@
+resources:
+  jobs:
+    run_sdp_catalog_schema_params_demo:
+      name: run_sdp_catalog_schema_params_demo
+      tasks:
+        - task_key: run_sdp_pipeline
+          disabled: false
+          email_notifications: {}
+          pipeline_task:
+            parameters:
+              catalog: '{{job.parameters.catalog}}'
+              schema: '{{job.parameters.schema}}'
+            pipeline_id: af84a019-1efa-401d-8ef2-287d3bd85383
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+      parameters:
+        - name: catalog
+          default: dev_dab_promotion
+        - name: schema
+          default: sdp_params_demo_runtime
+      email_notifications: {}
+      max_concurrent_runs: 1
+      parent_path: /Workspace/Users/shubham.p.jaiswal@v4c.ai
+      queue:
+        enabled: true
+      timeout_seconds: 0
+      webhook_notifications: {}

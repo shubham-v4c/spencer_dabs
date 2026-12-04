@@ -1,0 +1,53 @@
+# This is a Declarative Automation Bundle definition for dabs.
+# See https://docs.databricks.com/dev-tools/bundles/index.html for documentation.
+bundle:
+  name: dabs
+  uuid: add52817-a2a8-4911-96ab-7ecc61e87df1
+
+include:
+  - resources/*.yml
+  - variables.yml
+
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://dbc-d970e952-ce51.cloud.databricks.com/
+
+    variables:
+      catalog: dev_dab_promotion
+      schema: filtered_data
+    permissions:
+
+      - user_name: shubham.p.jaiswal@v4c.ai
+        level: CAN_MANAGE
+
+  # QA target: same workspace, but the bundle variables resolve to the
+  # qa catalog/schema, so the sdp_conf_demo pipeline (and any other
+  # resource using ${var.catalog}/${var.schema}) repoints there.
+  qa:
+    mode: development
+    workspace:
+      host: https://dbc-d970e952-ce51.cloud.databricks.com/
+    variables:
+      catalog: spencer_poc
+      schema: default
+
+  prod:
+    mode: production
+    workspace:
+      host: https://dbc-314e6509-d035.cloud.databricks.com/
+      # Deploy to /Workspace/Shared so the Service Principal has consistent access
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    run_as:
+      service_principal_name: 73f8072d-78f7-43a6-b15e-0d4c76887e83
+    variables:
+      catalog: prod_dab_promotion
+      schema: filtered_data
+    permissions:
+      - service_principal_name: 3284d68f-e46d-4559-835f-388da390ef55
+        level: CAN_MANAGE
+      - user_name: shubham.p.jaiswal@v4c.ai
+        level: CAN_MANAGE
