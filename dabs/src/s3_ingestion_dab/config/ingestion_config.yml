@@ -1,0 +1,81 @@
+# =====================================================================================
+# Spencer Stuart - S3 ingestion (Spark Declarative Pipeline version)
+# =====================================================================================
+# One entry under `sources` per DATASET (one S3 bucket per dataset). Every folder
+# listed in `tables` becomes its OWN table in Databricks, with the table name given
+# in `name`.
+#
+# Onboarding a new dataset = add a new entry here (no code change).
+# Onboarding a new table   = add `- folder: <folder>` + `name: <table>` to `tables`.
+# Pausing a dataset        = set is_active: false.
+#
+# Expected source folder layout (same as the client S3 buckets):
+#   <source_root>/<table>/date=<yyyymmdd>/<data files>
+#   e.g. s3://<dataset bucket>/data/prepared/whole/Company/date=20261112/Company.parquet
+#   POC: /Volumes/.../s3_volume/customer/data/prepared/whole/customer/date=20261109/*.parquet
+#
+# Fields (all datasets)
+#   dataset         Unique name of the dataset.
+#   source_root     Path that holds the table folders (everything before <table>).
+#                   /Volumes/... for the POC, s3://<bucket>/... for the client buckets.
+#   tables          Table folders inside source_root. One Databricks table per folder.
+#                     folder  Folder name inside source_root.
+#                     name    Databricks table name, e.g. customer_spencer.
+#   file_format     Spark reader format: parquet, csv, json, ...
+#   reader_options  Optional Spark reader options, e.g. {header: "true"} for csv.
+#   load_type       snapshot    = every date= folder is a FULL copy of the table.
+#                                 Table = materialized view, fully replaced from the
+#                                 latest date= folder on every run.
+#                   incremental = every date= folder holds only NEW / CHANGED records.
+#                                 Table = streaming table. Auto Loader picks up only files
+#                                 it has not loaded before, and AUTO CDC upserts them.
+#   target_schema   catalog.schema where the tables are created.
+#   is_active       true = loaded, false = skipped.
+#   description     Free text; also used as the table comment.
+#
+# Extra fields (incremental datasets only)
+#   keys            Column(s) that identify a record, e.g. [transaction_id].
+#   sequence_by     Column that tells which version of a record is the newest.
+#   scd_type        1 = keep only the latest version (default), 2 = keep full history.
+# =====================================================================================
+
+sources:
+  - dataset: customer
+    source_root: /Volumes/spencer_stuart/s3_ingestion/s3_volume/customer/data/prepared/whole
+    tables:
+      - folder: customer
+        name: customer_spencer
+    file_format: parquet
+    reader_options: {}
+    load_type: snapshot
+    target_schema: spencer_stuart.s3_ingestion_sdp
+    is_active: true
+    description: Customer snapshot
+
+  - dataset: orders
+    source_root: /Volumes/spencer_stuart/s3_ingestion/s3_volume/orders/data/prepared/whole
+    tables:
+      - folder: orders
+        name: orders
+    file_format: parquet
+    reader_options: {}
+    load_type: snapshot
+    target_schema: spencer_stuart.s3_ingestion_sdp
+    is_active: true
+    description: Orders snapshot
+
+  - dataset: transactions
+    source_root: /Volumes/spencer_stuart/s3_ingestion/s3_volume/transactions/data/prepared/whole
+    tables:
+      - folder: transactions
+        name: transactions
+    file_format: parquet
+    reader_options:
+      pathGlobFilter: "*.parquet"     # read only data files, skip marker files like _SUCCESS
+    load_type: incremental
+    keys: [transaction_id]
+    sequence_by: updated_at
+    scd_type: 1
+    target_schema: spencer_stuart.s3_ingestion_sdp
+    is_active: true
+    description: Payment transactions, incremental files

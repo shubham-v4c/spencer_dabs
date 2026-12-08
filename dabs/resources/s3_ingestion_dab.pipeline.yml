@@ -1,0 +1,18 @@
+resources:
+  pipelines:
+    s3_ingestion_dab:
+      name: s3_ingestion_dab
+      configuration:
+        "config_path": "/Workspace/Users/shubham.p.jaiswal@v4c.ai/spencer_dabs/dabs/src/s3_ingestion_dab/config/ingestion_config.yml"
+        catalog: ${var.catalog}
+        schema: ${var.schema}
+      libraries:
+        - glob:
+            include: ../src/s3_ingestion_dab/transformations/**
+      catalog: dev_dab_promotion
+      channel: CURRENT
+      continuous: false
+      photon: true
+      root_path: ../src/s3_ingestion_dab
+      schema: filtered_data
+      serverless: true

@@ -1,0 +1,18 @@
+resources:
+  pipelines:
+    pipeline_py_paratest:
+      name: py_paratest
+      libraries:
+        - glob:
+            include: ../src/py_testpara/**
+      continuous: false
+      configuration:
+        catalog: ${var.catalog}
+        schema: ${var.schema}
+      photon: true
+      channel: CURRENT
+      catalog: workspace
+      schema: default
+      serverless: true
+      root_path: /Workspace/Users/shubham.p.jaiswal@v4c.ai/spencer_dabs/dabs
+      parent_path: /Workspace/Users/shubham.p.jaiswal@v4c.ai/spencer_dabs/dabs

@@ -1,0 +1,38 @@
+resources:
+  jobs:
+    demo_with_para:
+      name: demo_with para
+      tasks:
+        - task_key: demo_job_with_parameters
+          disabled: false
+          email_notifications: {}
+          environment_key: demo_job_with_parameters_environment
+          notebook_task:
+            notebook_path: ../src/demo_with_para/filterbycountry.ipynb
+            source: WORKSPACE
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+          webhook_notifications: {}
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${var.schema}
+        - name: src_catalog
+          default: ${var.src_catalog}
+        - name: src_schema
+          default: ${var.src_schema}
+      email_notifications:
+        no_alert_for_skipped_runs: false
+      environments:
+        - environment_key: demo_job_with_parameters_environment
+          spec:
+            environment_version: "6"
+      max_concurrent_runs: 1
+      performance_target: PERFORMANCE_OPTIMIZED
+      queue:
+        enabled: true
+      tags:
+        "dev": "shubham_p_jaiswal"
+      timeout_seconds: 0
+      webhook_notifications: {}
