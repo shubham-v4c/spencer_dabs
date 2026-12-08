@@ -9,6 +9,7 @@ catalog = spark.conf.get("catalog")
 schema = spark.conf.get("schema")
 
 
+
 @dlt.materialized_view(name=f"{catalog}.{schema}.orders_source")
 def orders_source():
     return (
