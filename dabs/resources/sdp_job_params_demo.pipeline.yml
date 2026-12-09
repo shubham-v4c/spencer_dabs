@@ -1,0 +1,34 @@
+# SDP pipeline with one Python and one SQL transformation, driven by
+# per-environment bundle variables (databricks.yml targets):
+#   dev  -> dev_dab_promotion.filtered_data
+#   qa   -> spencer_poc.default
+#   prod -> prod_dab_promotion.filtered_data
+#
+# Two parameter mechanisms on one pipeline:
+#   - `configuration` (catalog/schema): read by Python (spark.conf.get) and
+#     by SQL via ${catalog}/${schema}; set per env at deploy time.
+#   - `parameters` (catalog/schema): read by SQL via :catalog/:schema; these
+#     are what the JOB overrides per run (sdp_job_params_demo.job.yml).
+resources:
+  pipelines:
+    sdp_job_params_demo:
+      name: sdp_job_params_demo
+      catalog: ${var.catalog}
+      schema: ${var.schema}
+      configuration:
+        catalog: ${var.catalog}
+        schema: ${var.schema}
+      parameters:
+        catalog: ${var.catalog}
+        schema: ${var.schema}
+        # Run-time-only parameter: plain literal default, NOT a bundle variable.
+        # The job overrides it per run; SQL reads it as :min_price.
+        min_price: "0.00"
+      libraries:
+        - glob:
+            include: ../src/sdp_job_params_demo/transformations/**
+      root_path: ../src/sdp_job_params_demo
+      serverless: true
+      photon: true
+      channel: CURRENT
+      continuous: false

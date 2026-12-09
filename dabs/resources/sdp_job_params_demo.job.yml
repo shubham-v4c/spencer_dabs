@@ -1,0 +1,29 @@
+# Job that runs the sdp_job_params_demo pipeline as a task and passes
+# catalog/schema down to it.
+#
+# Parameter flow per environment:
+#   databricks.yml target variables (${var.catalog} / ${var.schema})
+#     -> job-level parameters (defaults; overridable at Run now)
+#       -> pipeline task Parameters ("{{job.parameters.<name>}}")
+#         -> pipeline SQL parameters (:catalog / :schema)
+resources:
+  jobs:
+    run_sdp_job_params_demo:
+      name: run_sdp_job_params_demo
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${var.schema}
+        # Run-time-only parameter: default is a plain literal (not a bundle
+        # variable), so you can pass ANY value at Run now without redeploying.
+        - name: min_price
+          default: "0.00"
+      tasks:
+        - task_key: run_pipeline
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.sdp_job_params_demo.id}
+            parameters:
+              catalog: "{{job.parameters.catalog}}"
+              schema: "{{job.parameters.schema}}"
+              min_price: "{{job.parameters.min_price}}"
