@@ -24,17 +24,6 @@ targets:
       - user_name: shubham.p.jaiswal@v4c.ai
         level: CAN_MANAGE
 
-  # QA target: same workspace, but the bundle variables resolve to the
-  # qa catalog/schema, so the sdp_conf_demo pipeline (and any other
-  # resource using ${var.catalog}/${var.schema}) repoints there.
-  qa:
-    mode: development
-    workspace:
-      host: https://dbc-d970e952-ce51.cloud.databricks.com/
-    variables:
-      catalog: spencer_poc
-      schema: default
-
   prod:
     mode: production
     workspace:
@@ -47,7 +36,5 @@ targets:
       catalog: prod_dab_promotion
       schema: filtered_data
     permissions:
-      - service_principal_name: 3284d68f-e46d-4559-835f-388da390ef55
-        level: CAN_MANAGE
       - user_name: shubham.p.jaiswal@v4c.ai
         level: CAN_MANAGE
